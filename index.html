@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Aplikasi RKM — Member TMI</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --border: #dfe3e8;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --high-bg: #fee2e2;
+      --high-text: #991b1b;
+      --med-bg: #fef3c7;
+      --med-text: #92400e;
+      --low-bg: #dcfce7;
+      --low-text: #166534;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13px;
+      line-height: 1.45;
+      padding: 16px;
+    }
+
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .header h1 {
+      font-size: 18px;
+      font-weight: 700;
+      color: #111827;
+    }
+
+    .header p {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    button:hover {
+      background: #f9fafb;
+    }
+
+    button.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    button.primary:hover {
+      background: var(--primary-hover);
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+    }
+
+    .kpi-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .kpi-value {
+      font-size: 22px;
+      font-weight: 700;
+      color: #111827;
+    }
+
+    .kpi-value.danger {
+      color: var(--high-text);
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+
+    .filter-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 10px;
+      align-items: end;
+    }
+
+    .field label {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .field select,
+    .field input {
+      width: 100%;
+      padding: 7px 9px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 12px;
+      background: #ffffff;
+      color: var(--text);
+    }
+
+    .field select:focus,
+    .field input:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: auto;
+      max-height: calc(100vh - 300px);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 1120px;
+    }
+
+    th, td {
+      padding: 9px 10px;
+      text-align: left;
+      border-bottom: 1px solid #eef0f3;
+      vertical-align: top;
+    }
+
+    th {
+      position: sticky;
+      top: 0;
+      background: #f8fafc;
+      font-size: 11px;
+      font-weight: 700;
+      color: #374151;
+      text-transform: uppercase;
+      z-index: 1;
+      cursor: pointer;
+      user-select: none;
+      white-space: nowrap;
+    }
+
+    th:hover {
+      background: #f1f5f9;
+    }
+
+    tr:hover td {
+      background: #f9fafb;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .badge-TINGGI { background: var(--high-bg); color: var(--high-text); }
+    .badge-SEDANG { background: var(--med-bg); color: var(--med-text); }
+    .badge-RENDAH { background: var(--low-bg); color: var(--low-text); }
+
+    .btn-sm {
+      padding: 4px 8px;
+      font-size: 11px;
+      border-radius: 5px;
+      white-space: nowrap;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--muted);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      background: #111827;
+      color: #ffffff;
+      padding: 10px 14px;
+      border-radius: 6px;
+      font-size: 12px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+      z-index: 50;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div>
+      <h1>Aplikasi RKM — Filter Kategori Member TMI</h1>
+      <p>Sumber data otomatis difilter khusus kategori <strong>TMI</strong> dari sheet <em>All Member</em>.</p>
+    </div>
+    <div class="actions">
+      <button type="button" onclick="loadData()" id="btnRefresh">Muat Ulang</button>
+      <button type="button" onclick="syncToSheet()" id="btnSync">Sinkronkan ke Sheet</button>
+      <button type="button" class="primary" onclick="exportCsv()">Ekspor CSV</button>
+    </div>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-label">Total Member TMI</div>
+      <div class="kpi-value" id="kpiTotal">0</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Rata-Rata Jarak (km)</div>
+      <div class="kpi-value" id="kpiJarak">0</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Prioritas Tinggi (&gt;30 Hr)</div>
+      <div class="kpi-value danger" id="kpiTinggi">0</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Kunjungan Bulan Ini</div>
+      <div class="kpi-value" id="kpiBulanIni">0</div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="filter-grid">
+      <div class="field">
+        <label for="fSurveyor">Surveyor</label>
+        <select id="fSurveyor" onchange="applyFilters()"><option value="">SEMUA</option></select>
+      </div>
+      <div class="field">
+        <label for="fKota">Kota / Kab</label>
+        <select id="fKota" onchange="applyFilters()"><option value="">SEMUA</option></select>
+      </div>
+      <div class="field">
+        <label for="fKecamatan">Kecamatan</label>
+        <select id="fKecamatan" onchange="applyFilters()"><option value="">SEMUA</option></select>
+      </div>
+      <div class="field">
+        <label for="fRing">Ring Jarak</label>
+        <select id="fRing" onchange="applyFilters()">
+          <option value="">SEMUA</option>
+          <option value="Ring 1">Ring 1 (0-5 km)</option>
+          <option value="Ring 2">Ring 2 (6-10 km)</option>
+          <option value="Ring 3">Ring 3 (11-15 km)</option>
+          <option value="Ring 4">Ring 4 (16-20 km)</option>
+          <option value="Ring 5">Ring 5 (&gt;20 km)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="fSubKategori">Sub Kategori</label>
+        <select id="fSubKategori" onchange="applyFilters()"><option value="">SEMUA</option></select>
+      </div>
+      <div class="field">
+        <label for="fSegmen">Segmen</label>
+        <select id="fSegmen" onchange="applyFilters()"><option value="">SEMUA</option></select>
+      </div>
+      <div class="field">
+        <label for="fPrioritas">Prioritas RKM</label>
+        <select id="fPrioritas" onchange="applyFilters()">
+          <option value="">SEMUA</option>
+          <option value="TINGGI">TINGGI (&gt;30 Hr)</option>
+          <option value="SEDANG">SEDANG (15-30 Hr)</option>
+          <option value="RENDAH">RENDAH (&le;14 Hr)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="fSearch">Cari Member</label>
+        <input type="text" id="fSearch" placeholder="Kode / Nama / Alamat / HP..." oninput="applyFilters()">
+      </div>
+      <div class="field">
+        <button type="button" onclick="resetFilters()" style="width:100%; justify-content:center;">Reset Filter</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th onclick="sortBy('kode')">Kode</th>
+          <th onclick="sortBy('nama')">Nama Member</th>
+          <th onclick="sortBy('alamat')">Alamat Usaha</th>
+          <th onclick="sortBy('kecamatan')">Kecamatan</th>
+          <th onclick="sortBy('kota')">Kota/Kab</th>
+          <th onclick="sortBy('jarak')">Jarak (km)</th>
+          <th onclick="sortBy('ring')">Ring</th>
+          <th onclick="sortBy('subKategori')">Sub Kategori</th>
+          <th>No. HP</th>
+          <th onclick="sortBy('surveyor')">Surveyor</th>
+          <th onclick="sortBy('kunjunganTerakhir')">Kunjungan Terakhir</th>
+          <th onclick="sortBy('hariSejakKunjungan')">Hari</th>
+          <th onclick="sortBy('prioritas')">Prioritas</th>
+          <th onclick="sortBy('segmen')">Segmen</th>
+          <th>Aksi</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody">
+        <tr><td colspan="15" class="empty-state">Memuat data member TMI...</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    let allMembers = [];
+    let filteredMembers = [];
+    let currentMonthPrefix = '';
+    let sortField = 'hariSejakKunjungan';
+    let sortAsc = false;
+
+    document.addEventListener('DOMContentLoaded', loadData);
+
+    function loadData() {
+      const btn = document.getElementById('btnRefresh');
+      btn.disabled = true;
+      document.getElementById('tableBody').innerHTML =
+        '<tr><td colspan="15" class="empty-state">Memuat data member TMI...</td></tr>';
+
+      google.script.run
+        .withSuccessHandler(function(res) {
+          btn.disabled = false;
+          allMembers = res.members || [];
+          currentMonthPrefix = res.currentMonthPrefix || '';
+          populateFilterOptions();
+          applyFilters();
+        })
+        .withFailureHandler(function(err) {
+          btn.disabled = false;
+          document.getElementById('tableBody').innerHTML =
+            '<tr><td colspan="15" class="empty-state">Gagal memuat data: ' + escapeHtml(err.message) + '</td></tr>';
+        })
+        .getTmiMembersData();
+    }
+
+    function populateFilterOptions() {
+      fillSelect('fSurveyor', uniqueValues(allMembers, 'surveyor'));
+      fillSelect('fKota', uniqueValues(allMembers, 'kota'));
+      fillSelect('fKecamatan', uniqueValues(allMembers, 'kecamatan'));
+      fillSelect('fSubKategori', uniqueValues(allMembers, 'subKategori'));
+      fillSelect('fSegmen', uniqueValues(allMembers, 'segmen'));
+    }
+
+    function uniqueValues(arr, key) {
+      const set = new Set();
+      arr.forEach(item => {
+        if (item[key]) set.add(item[key]);
+      });
+      return Array.from(set).sort();
+    }
+
+    function fillSelect(id, options) {
+      const sel = document.getElementById(id);
+      const prev = sel.value;
+      sel.innerHTML = '<option value="">SEMUA</option>';
+      options.forEach(val => {
+        const opt = document.createElement('option');
+        opt.value = val;
+        opt.textContent = val;
+        sel.appendChild(opt);
+      });
+      if (options.includes(prev)) sel.value = prev;
+    }
+
+    function applyFilters() {
+      const surveyor = document.getElementById('fSurveyor').value;
+      const kota = document.getElementById('fKota').value;
+      const kecamatan = document.getElementById('fKecamatan').value;
+      const ring = document.getElementById('fRing').value;
+      const subKategori = document.getElementById('fSubKategori').value;
+      const segmen = document.getElementById('fSegmen').value;
+      const prioritas = document.getElementById('fPrioritas').value;
+      const search = document.getElementById('fSearch').value.trim().toLowerCase();
+
+      filteredMembers = allMembers.filter(m => {
+        if (surveyor && m.surveyor !== surveyor) return false;
+        if (kota && m.kota !== kota) return false;
+        if (kecamatan && m.kecamatan !== kecamatan) return false;
+        if (ring && m.ring !== ring) return false;
+        if (subKategori && m.subKategori !== subKategori) return false;
+        if (segmen && m.segmen !== segmen) return false;
+        if (prioritas && m.prioritas !== prioritas) return false;
+        if (search) {
+          const hay = (m.kode + ' ' + m.nama + ' ' + m.alamat + ' ' + m.hp).toLowerCase();
+          if (!hay.includes(search)) return false;
+        }
+        return true;
+      });
+
+      sortData();
+      updateKpis();
+      renderTable();
+    }
+
+    function resetFilters() {
+      ['fSurveyor', 'fKota', 'fKecamatan', 'fRing', 'fSubKategori', 'fSegmen', 'fPrioritas', 'fSearch']
+        .forEach(id => { document.getElementById(id).value = ''; });
+      applyFilters();
+    }
+
+    function sortBy(field) {
+      if (sortField === field) {
+        sortAsc = !sortAsc;
+      } else {
+        sortField = field;
+        sortAsc = field !== 'hariSejakKunjungan';
+      }
+      sortData();
+      renderTable();
+    }
+
+    function sortData() {
+      filteredMembers.sort((a, b) => {
+        let va = a[sortField];
+        let vb = b[sortField];
+        if (va === null || va === undefined) va = sortAsc ? Infinity : -Infinity;
+        if (vb === null || vb === undefined) vb = sortAsc ? Infinity : -Infinity;
+
+        if (typeof va === 'number' && typeof vb === 'number') {
+          return sortAsc ? va - vb : vb - va;
+        }
+        const sa = String(va).toLowerCase();
+        const sb = String(vb).toLowerCase();
+        if (sa < sb) return sortAsc ? -1 : 1;
+        if (sa > sb) return sortAsc ? 1 : -1;
+        return 0;
+      });
+    }
+
+    function updateKpis() {
+      const total = filteredMembers.length;
+      let jarakSum = 0;
+      let jarakCount = 0;
+      let tinggiCount = 0;
+      let bulanIniCount = 0;
+
+      filteredMembers.forEach(m => {
+        if (m.jarak !== null) {
+          jarakSum += m.jarak;
+          jarakCount++;
+        }
+        if (m.prioritas === 'TINGGI') tinggiCount++;
+        if (currentMonthPrefix && m.kunjunganTerakhir.startsWith(currentMonthPrefix)) {
+          bulanIniCount++;
+        }
+      });
+
+      document.getElementById('kpiTotal').textContent = total;
+      document.getElementById('kpiJarak').textContent = jarakCount ? (jarakSum / jarakCount).toFixed(1) : '0';
+      document.getElementById('kpiTinggi').textContent = tinggiCount;
+      document.getElementById('kpiBulanIni').textContent = bulanIniCount;
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById('tableBody');
+      if (!filteredMembers.length) {
+        tbody.innerHTML = '<tr><td colspan="15" class="empty-state">Tidak ada member TMI yang cocok dengan filter.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filteredMembers.map(m => {
+        const jarakTxt = m.jarak !== null ? m.jarak : '-';
+        const ringTxt = m.ring || '-';
+        const hariTxt = m.hariSejakKunjungan !== null ? m.hariSejakKunjungan : '-';
+        const visitTxt = m.kunjunganTerakhir || 'Belum ada';
+        const coordBtn = m.koordinat
+          ? '<button type="button" class="btn-sm" onclick="copyText(\'' + escapeAttr(m.koordinat) + '\', \'Koordinat disalin\')">Koordinat</button>'
+          : '';
+
+        return '<tr>' +
+          '<td><strong>' + escapeHtml(m.kode) + '</strong></td>' +
+          '<td>' + escapeHtml(m.nama) + '</td>' +
+          '<td>' + escapeHtml(m.alamat) + '</td>' +
+          '<td>' + escapeHtml(m.kecamatan) + '</td>' +
+          '<td>' + escapeHtml(m.kota) + '</td>' +
+          '<td>' + jarakTxt + '</td>' +
+          '<td>' + escapeHtml(ringTxt) + '</td>' +
+          '<td>' + escapeHtml(m.subKategori) + '</td>' +
+          '<td>' + escapeHtml(m.hp) + '</td>' +
+          '<td>' + escapeHtml(m.surveyor) + '</td>' +
+          '<td>' + escapeHtml(visitTxt) + '</td>' +
+          '<td>' + hariTxt + '</td>' +
+          '<td><span class="badge badge-' + escapeAttr(m.prioritas) + '">' + escapeHtml(m.prioritas) + '</span></td>' +
+          '<td>' + escapeHtml(m.segmen) + '</td>' +
+          '<td style="display:flex; gap:4px;">' +
+            coordBtn +
+            '<button type="button" class="btn-sm primary" onclick="markVisited(this, \'' + escapeAttr(m.kode) + '\')">Kunjungi</button>' +
+          '</td>' +
+        '</tr>';
+      }).join('');
+    }
+
+    function markVisited(btn, kodeMember) {
+      btn.disabled = true;
+      btn.textContent = 'Menyimpan...';
+
+      google.script.run
+        .withSuccessHandler(function(res) {
+          const item = allMembers.find(m => m.kode === kodeMember);
+          if (item) {
+            item.kunjunganTerakhir = res.tanggal;
+            item.hariSejakKunjungan = 0;
+            item.prioritas = 'RENDAH';
+          }
+          applyFilters();
+          showToast('Kunjungan untuk ' + kodeMember + ' dicatat (' + res.tanggal + ').');
+        })
+        .withFailureHandler(function(err) {
+          btn.disabled = false;
+          btn.textContent = 'Kunjungi';
+          showToast('Gagal menyimpan: ' + err.message);
+        })
+        .recordVisit(kodeMember);
+    }
+
+    function syncToSheet() {
+      const btn = document.getElementById('btnSync');
+      btn.disabled = true;
+      btn.textContent = 'Menyimpan...';
+
+      google.script.run
+        .withSuccessHandler(function(res) {
+          btn.disabled = false;
+          btn.textContent = 'Sinkronkan ke Sheet';
+          showToast('Berhasil menyinkronkan ' + res.count + ' data ke sheet Aplikasi RKM TMI.');
+        })
+        .withFailureHandler(function(err) {
+          btn.disabled = false;
+          btn.textContent = 'Sinkronkan ke Sheet';
+          showToast('Gagal sinkronisasi: ' + err.message);
+        })
+        .syncFilteredToSheet(filteredMembers);
+    }
+
+    function copyText(text, msg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(msg));
+      } else {
+        showToast('Koordinat: ' + text);
+      }
+    }
+
+    function exportCsv() {
+      if (!filteredMembers.length) {
+        showToast('Tidak ada data untuk diekspor.');
+        return;
+      }
+      const headers = ['KODE MEMBER', 'NAMA MEMBER', 'ALAMAT USAHA', 'KECAMATAN', 'KOTA/KAB', 'JARAK (KM)', 'RING', 'SUB KATEGORI', 'NO HP', 'SURVEYOR', 'KUNJUNGAN TERAKHIR', 'HARI SEJAK KUNJUNGAN', 'PRIORITAS RKM', 'SEGMEN', 'KOORDINAT'];
+      const rows = filteredMembers.map(m => [
+        m.kode, m.nama, m.alamat, m.kecamatan, m.kota,
+        m.jarak !== null ? m.jarak : '', m.ring || '', m.subKategori, m.hp, m.surveyor,
+        m.kunjunganTerakhir, m.hariSejakKunjungan !== null ? m.hariSejakKunjungan : '',
+        m.prioritas, m.segmen, m.koordinat
+      ]);
+
+      const csv = [headers].concat(rows)
+        .map(r => r.map(v => '"' + String(v || '').replace(/"/g, '""') + '"').join(','))
+        .join('\n');
+
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'RKM_Member_TMI.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 3000);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function escapeAttr(str) {
+      return String(str || '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+    }
+  </script>
+</body>
+</html>
