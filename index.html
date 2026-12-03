@@ -2,6 +2,7 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Aplikasi RKM — Member TMI</title>
   <style>
     :root {
@@ -61,7 +62,8 @@
       gap: 8px;
     }
 
-    button {
+    button,
+    a.btn-link {
       cursor: pointer;
       border: 1px solid var(--border);
       background: var(--surface);
@@ -72,11 +74,14 @@
       font-weight: 600;
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 6px;
+      text-decoration: none;
       transition: background 0.15s, border-color 0.15s;
     }
 
-    button:hover {
+    button:hover,
+    a.btn-link:hover {
       background: #f9fafb;
     }
 
@@ -173,6 +178,7 @@
       border-radius: 8px;
       overflow: auto;
       max-height: calc(100vh - 300px);
+      -webkit-overflow-scrolling: touch;
     }
 
     table {
@@ -224,10 +230,16 @@
     .badge-RENDAH { background: var(--low-bg); color: var(--low-text); }
 
     .btn-sm {
-      padding: 4px 8px;
+      padding: 5px 8px;
       font-size: 11px;
       border-radius: 5px;
       white-space: nowrap;
+    }
+
+    .action-cell {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
     }
 
     .empty-state {
@@ -240,6 +252,9 @@
       position: fixed;
       bottom: 18px;
       right: 18px;
+      left: 18px;
+      max-width: 420px;
+      margin-left: auto;
       background: #111827;
       color: #ffffff;
       padding: 10px 14px;
@@ -253,6 +268,51 @@
 
     .toast.show {
       opacity: 1;
+    }
+
+    @media (max-width: 768px) {
+      body {
+        padding: 10px;
+        font-size: 12px;
+      }
+
+      .header h1 {
+        font-size: 16px;
+      }
+
+      .actions {
+        width: 100%;
+      }
+
+      .actions button {
+        flex: 1 1 auto;
+      }
+
+      .kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+      }
+
+      .kpi-value {
+        font-size: 18px;
+      }
+
+      .filter-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+      }
+
+      .table-wrap {
+        max-height: calc(100vh - 240px);
+      }
+
+      table {
+        min-width: 960px;
+      }
+
+      th, td {
+        padding: 7px 8px;
+      }
     }
   </style>
 </head>
@@ -279,7 +339,7 @@
       <div class="kpi-value" id="kpiJarak">0</div>
     </div>
     <div class="kpi-card">
-      <div class="kpi-label">Prioritas Tinggi (&gt;30 Hr)</div>
+      <div class="kpi-label">Prioritas Tinggi (>30 Hr)</div>
       <div class="kpi-value danger" id="kpiTinggi">0</div>
     </div>
     <div class="kpi-card">
@@ -310,7 +370,7 @@
           <option value="Ring 2">Ring 2 (6-10 km)</option>
           <option value="Ring 3">Ring 3 (11-15 km)</option>
           <option value="Ring 4">Ring 4 (16-20 km)</option>
-          <option value="Ring 5">Ring 5 (&gt;20 km)</option>
+          <option value="Ring 5">Ring 5 (>20 km)</option>
         </select>
       </div>
       <div class="field">
@@ -325,9 +385,9 @@
         <label for="fPrioritas">Prioritas RKM</label>
         <select id="fPrioritas" onchange="applyFilters()">
           <option value="">SEMUA</option>
-          <option value="TINGGI">TINGGI (&gt;30 Hr)</option>
+          <option value="TINGGI">TINGGI (>30 Hr)</option>
           <option value="SEDANG">SEDANG (15-30 Hr)</option>
-          <option value="RENDAH">RENDAH (&le;14 Hr)</option>
+          <option value="RENDAH">RENDAH (≤14 Hr)</option>
         </select>
       </div>
       <div class="field">
@@ -530,8 +590,10 @@
         const ringTxt = m.ring || '-';
         const hariTxt = m.hariSejakKunjungan !== null ? m.hariSejakKunjungan : '-';
         const visitTxt = m.kunjunganTerakhir || 'Belum ada';
-        const coordBtn = m.koordinat
-          ? '<button type="button" class="btn-sm" onclick="copyText(\'' + escapeAttr(m.koordinat) + '\', \'Koordinat disalin\')">Koordinat</button>'
+        const hasCoord = Boolean(m.koordinat && String(m.koordinat).trim());
+        const coordBtn = hasCoord
+          ? '<button type="button" class="btn-sm" onclick="copyText(\'' + escapeAttr(m.koordinat) + '\', \'Koordinat disalin\')">Koordinat</button>' +
+            '<a class="btn-sm btn-link" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(String(m.koordinat).trim()) + '">Maps</a>'
           : '';
 
         return '<tr>' +
@@ -549,10 +611,10 @@
           '<td>' + hariTxt + '</td>' +
           '<td><span class="badge badge-' + escapeAttr(m.prioritas) + '">' + escapeHtml(m.prioritas) + '</span></td>' +
           '<td>' + escapeHtml(m.segmen) + '</td>' +
-          '<td style="display:flex; gap:4px;">' +
+          '<td><div class="action-cell">' +
             coordBtn +
             '<button type="button" class="btn-sm primary" onclick="markVisited(this, \'' + escapeAttr(m.kode) + '\')">Kunjungi</button>' +
-          '</td>' +
+          '</div></td>' +
         '</tr>';
       }).join('');
     }
@@ -642,14 +704,14 @@
 
     function escapeHtml(str) {
       return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+        .replace(/&/g, '&')
+        .replace(/</g, '<')
+        .replace(/>/g, '>')
+        .replace(/"/g, '"');
     }
 
     function escapeAttr(str) {
-      return String(str || '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+      return String(str || '').replace(/'/g, "\\'").replace(/"/g, '"');
     }
   </script>
 </body>
